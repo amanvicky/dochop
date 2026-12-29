@@ -64,3 +64,7 @@ python3 bench.py
 ```
 
 MIT licence. Issues welcome, especially questions where the hop goes wrong — include the corpus shape and the timeline.
+
+## Source paper
+
+[SAG2: Embedding-Free Multi-Hop Retrieval with BM25 and Decision Models](https://arxiv.org/abs/2610.22588) — Yuchao Wu, XingCheng Liang, Guanxian Li, arXiv:2610.22588. See [PAPER.md](PAPER.md). Clean-room build; simplifications stated above.
