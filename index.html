@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocHop — multi-hop answers from your documents, no embeddings</title>
+<meta name="description" content="Ask questions that need chaining facts across documents. BM25 + term activation, no embeddings, no vector DB, no API keys. Based on SAG2 (arXiv:2610.22588).">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">⇢</span><div>
+    <h1>DocHop</h1>
+    <p>Multi-hop answers from your documents. No embeddings, no vector DB, no API keys.</p>
+  </div></div>
+  <nav>
+    <button data-view="ask" class="tab active">Ask</button>
+    <button data-view="corpus" class="tab">Corpus</button>
+    <button data-view="compare" class="tab">Compare</button>
+    <button data-view="settings" class="tab">Settings</button>
+  </nav>
+</header>
+
+<main>
+<section id="view-ask" class="view">
+  <div class="askbar">
+    <input id="question" type="text" value="Who chairs the trust that funds Kavya Rao's reef project?">
+    <button id="run" class="primary">Hop →</button>
+  </div>
+  <div class="controls">
+    <label>Expansion rounds <input id="rounds" type="range" min="0" max="3" value="2"><b id="rounds-v">2</b></label>
+    <label>Evidence top-k <input id="topk" type="range" min="3" max="15" value="8"><b id="topk-v">8</b></label>
+    <span id="run-stats" class="muted"></span>
+  </div>
+  <div class="samples" id="sample-qs"></div>
+
+  <div class="grid">
+    <div class="col">
+      <h2>Hop timeline</h2>
+      <ol id="timeline" class="timeline"></ol>
+      <h2>Evidence graph</h2>
+      <div id="graph" class="graph"></div>
+    </div>
+    <div class="col">
+      <h2>Answer pack</h2>
+      <div class="meter"><div id="coverage-bar"></div></div>
+      <p id="coverage-label" class="muted"></p>
+      <div id="answer" class="answer"></div>
+      <div class="row">
+        <button id="copy-md">Copy Markdown</button>
+        <button id="dl-md">Download .md</button>
+        <button id="copy-json">Copy JSON</button>
+        <button id="share">Copy share link</button>
+      </div>
+      <h2>Evidence chain</h2>
+      <div id="evidence"></div>
+    </div>
+  </div>
+</section>
+
+<section id="view-corpus" class="view hidden">
+  <h2>Corpus</h2>
+  <p class="muted">Documents stay in your browser (localStorage). Indexing makes no model call — that is the SAG2 point.</p>
+  <div id="corpus-stats" class="stats"></div>
+  <div class="row">
+    <button id="load-sample" class="primary">Load sample corpus</button>
+    <label class="filebtn">Upload .txt/.md/.json <input id="upload" type="file" multiple accept=".txt,.md,.json" hidden></label>
+    <button id="clear-corpus">Clear all</button>
+  </div>
+  <div class="adddoc">
+    <input id="new-name" placeholder="document name, e.g. notes.md">
+    <textarea id="new-text" rows="5" placeholder="Paste document text. Blank lines split passages."></textarea>
+    <button id="add-doc">Add document</button>
+  </div>
+  <ul id="doc-list" class="doclist"></ul>
+</section>
+
+<section id="view-compare" class="view hidden">
+  <h2>BM25-only vs DocHop</h2>
+  <p class="muted">Same question, same corpus. BM25 sees only the question; DocHop activates terms from seed passages and hops.</p>
+  <button id="run-compare" class="primary">Run comparison</button>
+  <div id="compare-out"></div>
+  <h2>Fixture benchmark</h2>
+  <p class="muted">Synthetic hand-made corpus, 5 questions with known gold documents (bench.py). Paper numbers are separate: SAG2 reports Recall@10 86.62 / 97.43 / 99.00 on MuSiQue / 2WikiMultiHopQA / HotpotQA subsets with a decision model.</p>
+  <table>
+    <tr><th>Method</th><th>Doc recall @5</th><th>All gold found</th><th>Doc recall @10</th></tr>
+    <tr><td>BM25 only</td><td>86.7%</td><td>3/5</td><td>93.3%</td></tr>
+    <tr><td>DocHop (heuristic scorer)</td><td>93.3%</td><td>4/5</td><td>100%</td></tr>
+  </table>
+</section>
+
+<section id="view-settings" class="view hidden">
+  <h2>Settings</h2>
+  <label class="set">Max passage chars <input id="set-chunk" type="number" value="700" min="200" max="3000"></label>
+  <label class="set">Decision threshold <input id="set-threshold" type="number" value="0.12" min="0" max="1" step="0.01"></label>
+  <label class="set">Activated terms per seed <input id="set-terms" type="number" value="8" min="2" max="20"></label>
+  <label class="set"><input id="set-stop" type="checkbox" checked> Drop stopwords</label>
+  <p class="muted">Settings apply on the next run and re-index.</p>
+</section>
+</main>
+
+<footer>
+  <p>Based on <a href="https://arxiv.org/abs/2610.22588">SAG2: Embedding-Free Multi-Hop Retrieval with BM25 and Decision Models</a> (Wu, Liang, Li, 2026). DocHop replaces their decision model with a local heuristic scorer — see README for what that costs. CLI included: <code>python3 dochop.py docs/ "your question"</code></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
