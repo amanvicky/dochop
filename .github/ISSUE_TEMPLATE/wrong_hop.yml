@@ -1,0 +1,13 @@
+name: Wrong hop
+description: The evidence chain went to the wrong documents
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question and expected chain
+    validations:
+      required: true
+  - type: textarea
+    id: timeline
+    attributes:
+      label: Hop timeline from the app or CLI output

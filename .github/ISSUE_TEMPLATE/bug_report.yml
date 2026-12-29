@@ -1,0 +1,13 @@
+name: Bug report
+description: Something broke
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce (synthetic corpus is fine, no private docs)
